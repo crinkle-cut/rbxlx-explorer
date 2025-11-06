@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# test files
+test-*.rbxlx
+test-*.zip
+test-*.js
+test-*.mjs
+dev.log

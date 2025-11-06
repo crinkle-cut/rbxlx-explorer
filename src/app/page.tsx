@@ -6,12 +6,12 @@ import Image from "next/image";
 import { Panel, PanelGroup, PanelResizeHandle } from "react-resizable-panels";
 import {
   parseRBXLX,
-  exportToRBXLX,
   updatePropertyInRaw,
   updateScriptInRaw,
   updateNodeInTree,
   getNodePath,
 } from "@/lib/parser";
+import { exportToZip } from "@/lib/exporter";
 import { TreeNode, ParsedRBXLX } from "@/types/rbxlx";
 import FileUploader from "@/components/ui/FileUploader";
 import TreeView from "@/components/ui/TreeView";
@@ -172,18 +172,31 @@ export default function Home() {
     }
   };
 
-  const handleExport = () => {
+  const handleExport = async () => {
     if (!parsedData) return;
 
     try {
-      const xmlContent = exportToRBXLX({ roblox: parsedData.raw.roblox });
+      setStatusMessage({
+        type: "info",
+        text: "Preparing export...",
+      });
 
-      const blob = new Blob([xmlContent], { type: "application/xml" });
+      const blob = await exportToZip(
+        parsedData.tree,
+        "project",
+        (message) => {
+          setStatusMessage({
+            type: "info",
+            text: message,
+          });
+        }
+      );
+
       const url = URL.createObjectURL(blob);
 
       const a = document.createElement("a");
       a.href = url;
-      a.download = "modified.rbxlx";
+      a.download = "project.zip";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -193,10 +206,10 @@ export default function Home() {
 
       setStatusMessage({
         type: "success",
-        text: "File exported successfully",
+        text: "ZIP exported successfully",
       });
     } catch (error) {
-      console.error("Error exporting RBXLX file:", error);
+      console.error("Error exporting ZIP file:", error);
 
       setStatusMessage({
         type: "error",
@@ -257,9 +270,10 @@ export default function Home() {
                 ? "bg-blue-600 hover:bg-blue-700"
                 : "bg-gray-800 cursor-not-allowed opacity-50"
             }`}
+            title="Export as .zip with script files and properties"
           >
             <Save className="h-4 w-4 mr-2" />
-            Export
+            Export as .zip
           </button>
         </div>
       </header>
